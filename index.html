@@ -1069,7 +1069,9 @@
       <div id="tab-locations" class="tab-pane">
         <input id="loc-search" type="text" placeholder="Search Kanpur area or building (Z Square, Hallet, IIT…)" />
         <div class="quick-jumps">
+          <button class="jump-pill" data-jump-landmark="panki_chimney">Panki Chimney (80m)</button>
           <button class="jump-pill" data-jump-landmark="panki_ct">Panki Cooling Tower (75m)</button>
+          <button class="jump-pill" data-jump-landmark="panki_pwr">Panki Power Plant</button>
           <button class="jump-pill" data-jump-landmark="zsquare">Z Square Mall</button>
           <button class="jump-pill" data-jump-landmark="hallet">Hallet Hospital</button>
           <button class="jump-pill" data-jump-landmark="regency">Regency Hospital</button>
@@ -1363,10 +1365,11 @@
       { id: 'govindmkt',  name: 'Govind Nagar Market Complex',     btype: 'shop',       lat: 26.4414, lng: 80.3105, w: 82,  d: 54,  h: 16, levels: 3, area: 'Govind Nagar' },
       { id: 'lalbmkt',    name: 'Lal Bangla Commercial Market',    btype: 'shop',       lat: 26.4182, lng: 80.3865, w: 78,  d: 52,  h: 16, levels: 3, area: 'Lal Bangla' },
       // Factories / Industrial
-      { id: 'jajmau_tan', name: 'Jajmau Tannery Industrial Cluster',btype: 'industrial',lat: 26.4308, lng: 80.4062, w: 72, d: 52,  h: 22, levels: 3, area: 'Jajmau' },
-      { id: 'dada_fac',   name: 'Dada Nagar Industrial Estate',    btype: 'industrial', lat: 26.4534, lng: 80.2941, w: 145, d: 96,  h: 22, levels: 3, area: 'Dada Nagar' },
-      { id: 'panki_ct',   name: 'Panki Thermal Power Cooling Tower',btype: 'industrial', lat: 26.473960, lng: 80.238027, radius: 75.5, w: 151, d: 151, h: 75, levels: 1, area: 'Panki Thermal Power Plant', custom3D: true, source: '3D Hyperbolic Cooling Tower (75 m)' },
-      { id: 'panki_pwr',  name: 'Panki Thermal Power & Industry',  btype: 'industrial', lat: 26.4731, lng: 80.2406, w: 160, d: 105, h: 34, levels: 5, area: 'Panki' },
+      { id: 'jajmau_tan',    name: 'Jajmau Tannery Industrial Cluster', btype: 'industrial', lat: 26.4308,   lng: 80.4062,   w: 72,  d: 52,  h: 22, levels: 3, area: 'Jajmau' },
+      { id: 'dada_fac',      name: 'Dada Nagar Industrial Estate',      btype: 'industrial', lat: 26.4534,   lng: 80.2941,   w: 145, d: 96,  h: 22, levels: 3, area: 'Dada Nagar' },
+      { id: 'panki_chimney', name: 'Panki Thermal Power Chimney (80m)', btype: 'industrial', lat: 26.472590, lng: 80.241555, radius: 14.0, w: 28, d: 28, h: 80, levels: 1, area: 'Panki Thermal Power Plant', custom3D: true, source: '3D Flue-Gas Chimney (80 m)' },
+      { id: 'panki_ct',      name: 'Panki Thermal Power Cooling Tower', btype: 'industrial', lat: 26.473960, lng: 80.238027, radius: 75.5, w: 151, d: 151, h: 75, levels: 1, area: 'Panki Thermal Power Plant', custom3D: true, source: '3D Hyperbolic Cooling Tower (75 m)' },
+      { id: 'panki_pwr',     name: 'Panki Thermal Power Plant (660 MW)',btype: 'industrial', lat: 26.473291, lng: 80.240994, w: 128, d: 67,  h: 54, levels: 8, area: 'Panki Thermal Power Plant', custom3D: true, rotDeg: 40, source: '3D Thermal Power Complex (Boiler, TG, ESP & Coal Yard)' },
       // Civic / Transit / Landmarks
       { id: 'kanpur_stn', name: 'Kanpur Central Railway Station',  btype: 'civic',      lat: 26.4548, lng: 80.3527, w: 180, d: 78,  h: 24, levels: 3, area: 'Central Kanpur' },
       { id: 'greenpk_st', name: 'Green Park International Stadium',btype: 'civic',      lat: 26.4819, lng: 80.3478, w: 155, d: 130, h: 26, levels: 4, area: 'Civil Lines' },
@@ -1524,6 +1527,39 @@
       osmWayId: 1157836887,
       local: lngLatToLocal(80.238027, 26.473960)
     };
+
+    const PANKI_CHIMNEY = {
+      id: 'panki_chimney',
+      name: 'Panki Thermal Power Chimney (80m)',
+      lat: 26.472590,
+      lng: 80.241555,
+      height: 80.0,
+      pedestalRadius: 13.6,
+      pedestalHeight: 4.5,
+      baseRadius: 11.2,
+      topRadius: 5.4,
+      flueRadius: 4.1,
+      overtureId: '55cc7ee0-b676-49d1-8e5c-02c915804ae3',
+      local: lngLatToLocal(80.241555, 26.472590)
+    };
+
+    // Overture flat-box IDs & OSM way IDs inside Panki Thermal Power Station replaced by real 3D power plant structures
+    const PANKI_CUSTOM_OVERTURE_IDS = [
+      PANKI_COOLING_TOWER.overtureId,        // 75m Cooling Tower
+      PANKI_CHIMNEY.overtureId,              // 80m Striped Chimney base
+      'd98a09b2-7da1-4324-8d04-cdcff6ed3d70', // OSM w1478466187 Boiler/TG mega-blob
+      '26654902-9727-4137-9688-f1803df563bc', // OSM w1157836888 Main Blue/Silver Hall
+      '6344f23f-f6e2-4ad5-a12c-9d51253f498a', // Coal Shed NE-1
+      'd3a2c52e-81d6-4d66-9f98-c12a510774a4', // Coal Shed NE-2
+      '0106dc1d-a62b-4aaf-8538-edc6b638b747', // Coal Shed NE-3
+      '9a58a619-9563-4684-a073-c25ea4e93d90', // Coal Shed NE-4
+      '213e41a1-659c-4cae-99dc-9d5889c882d0', // Coal Shed NE-5
+      '08783264-20a9-461f-89c1-8b947bb060c0', // Switchyard / Transformer Hall 1
+      'c2a03f9a-1ed4-41f1-a469-7b9dc21c18ca', // Switchyard / Transformer Hall 2
+      '3d68ae86-a719-4284-97a3-2d99883c5726'  // WTP Hall
+    ];
+    const PANKI_CUSTOM_OSM_WAYS = new Set([1157836887, 1157836888, 1478466187]);
+    const PANKI_PLANT_ROT_RAD = (40.0 * Math.PI) / 180; // Exact 40° NE / 130° SE plant axis matching Shatabdi Rd & OSM!
 
     KANPUR_LOCATIONS.forEach((loc) => {
       const p = lngLatToLocal(loc.lng, loc.lat);
@@ -2139,7 +2175,7 @@
         const meta = BLDG_TYPES[lm.btype] || BLDG_TYPES.civic;
         const coords = lm.radius
           ? makeCirclePolygon(lm.lng, lm.lat, lm.radius, 36)
-          : makeFootprintPolygon(lm.lng, lm.lat, lm.w, lm.d, -12);
+          : makeFootprintPolygon(lm.lng, lm.lat, lm.w, lm.d, lm.rotDeg != null ? lm.rotDeg : -12);
         osmBuildingStore.set(`sig_${lm.id}`, {
           type: 'Feature',
           properties: {
@@ -2149,7 +2185,7 @@
             btypeLabel: meta.label,
             color: lm.custom3D ? '#94a3b8' : meta.color,
             height: lm.h,
-            renderHeight: lm.custom3D ? 1.5 : lm.h * 1.42,
+            renderHeight: lm.custom3D ? 1.2 : lm.h * 1.42,
             levels: lm.levels,
             area: lm.area,
             source: lm.source || 'Verified Kanpur Landmark'
@@ -2287,7 +2323,7 @@ out geom 750;`;
 
       if (parsed && Array.isArray(parsed.elements)) {
         for (const el of parsed.elements) {
-          if (el.type === 'way' && el.id === PANKI_COOLING_TOWER.osmWayId) continue;
+          if (el.type === 'way' && PANKI_CUSTOM_OSM_WAYS.has(el.id)) continue;
           const info = classifyOSMElement(el.tags);
           if (!info) continue;
 
@@ -2391,7 +2427,7 @@ out geom 750;`;
       15.5, ['*', OVERTURE_RAW_HEIGHT, 1.25]
     ];
 
-    const OVERTURE_EXCLUDE_CUSTOM_3D = ['!=', ['coalesce', ['get', 'id'], ''], PANKI_COOLING_TOWER.overtureId];
+    const OVERTURE_EXCLUDE_CUSTOM_3D = ['!', ['in', ['coalesce', ['get', 'id'], ''], ['literal', PANKI_CUSTOM_OVERTURE_IDS]]];
 
     function getOvertureFilterExpr(filterKey) {
       let typeExpr = null;
@@ -2624,8 +2660,45 @@ out geom 750;`;
           }
         }
 
-        // Priority 1B: Clicked directly on the 75m 3D Panki Cooling Tower elevated hyperbolic shell
+        // Priority 1B: Clicked directly on the 80m Panki Chimney OR 75m Cooling Tower elevated 3D meshes
         if (pankiTowerGroup && pankiTowerGroup.visible) {
+          // Check 80m Striped Chimney first (smaller, taller stack)
+          const chLocal = PANKI_CHIMNEY.local;
+          const chBot = projectMetersToScreen(chLocal.x, 8, chLocal.z);
+          const chMid = projectMetersToScreen(chLocal.x, 44, chLocal.z);
+          const chTop = projectMetersToScreen(chLocal.x, 78, chLocal.z);
+          let hitChimney = false;
+          for (const pt of [chBot, chMid, chTop]) {
+            if (pt && Math.hypot(e.point.x - pt.sx, e.point.y - pt.sy) <= 24) { hitChimney = true; break; }
+          }
+          if (hitChimney) {
+            const sensor = findNearestSensor(PANKI_CHIMNEY.lat, PANKI_CHIMNEY.lng);
+            state.selectedSensorId = sensor.id;
+            pushSensorGridToMap();
+            const aqi = state.mode === 'live' && state.liveAQ.loaded
+              ? getEffectiveSensorAQI(sensor)
+              : Math.round(sampleAQIAtMeters(chLocal.x, chLocal.z));
+            state.selectedBuilding = {
+              name: PANKI_CHIMNEY.name,
+              btype: 'industrial',
+              btypeLabel: BLDG_TYPES.industrial.label,
+              color: '#b91c1c',
+              height: PANKI_CHIMNEY.height,
+              levels: 1,
+              area: 'Panki Thermal Power Plant',
+              source: '3D Flue-Gas Chimney (80 m)',
+              lng: PANKI_CHIMNEY.lng,
+              lat: PANKI_CHIMNEY.lat,
+              aqi,
+              sensorId: sensor.id
+            };
+            activateLeftTab('overview');
+            updateInspectorBoxForBuilding(state.selectedBuilding);
+            renderStationsTab();
+            return;
+          }
+
+          // Check 75m Hyperbolic Cooling Tower
           const ctLocal = PANKI_COOLING_TOWER.local;
           const pMid = projectMetersToScreen(ctLocal.x, 38, ctLocal.z);
           const pEdge = projectMetersToScreen(ctLocal.x + PANKI_COOLING_TOWER.baseRadius, 28, ctLocal.z);
@@ -3106,8 +3179,11 @@ out geom 750;`;
 
     let threeScene, threeCamera, threeRenderer;
     let heatTex, heatMat, heatMesh;
-    let pankiTowerGroup, ctSteamGeo, ctSteamMat, ctSteamPoints;
+    let pankiTowerGroup, pankiChimneyGroup, pankiPlantGroup, chimneyBeaconMat;
+    let ctSteamGeo, ctSteamMat, ctSteamPoints;
     let ctPos, ctSize, ctAlpha, ctSeed, ctAge, ctMaxAge, ctVy;
+    let chPlumeGeo, chPlumeMat, chPlumePoints;
+    let chPos, chSize, chAlpha, chSeed, chAge, chMaxAge, chVy;
     let ribbonGeo, ribbonMat, ribbonMesh, ribbonPositions, ribbonSpeeds, ribbonSpecs;
     let plumeGeo, plumeMat, plumePoints;
     let pPos, pCol, pSize, pAlpha, pSeed, pAge, pMaxAge, pVy, pType, pActive;
@@ -3115,16 +3191,16 @@ out geom 750;`;
     let spPos, spCol, spSize;
 
     const RIBBON_COUNT = 54, RIBBON_SEGS = 46, RIBBON_VERTS_PER = (RIBBON_SEGS + 1) * 2;
-    const PLUME_COUNT = 7500, MAX_SLICE_PTS = 1800, CT_STEAM_COUNT = 160;
+    const PLUME_COUNT = 7500, MAX_SLICE_PTS = 1800, CT_STEAM_COUNT = 160, CH_PLUME_COUNT = 140;
 
     const STACK_EMITTERS = {
       jajmau: [lngLatToLocal(80.402, 26.439), lngLatToLocal(80.408, 26.435), lngLatToLocal(80.413, 26.431), lngLatToLocal(80.405, 26.428), lngLatToLocal(80.416, 26.425)],
       dadanagar: [lngLatToLocal(80.289, 26.456), lngLatToLocal(80.294, 26.453), lngLatToLocal(80.299, 26.451), lngLatToLocal(80.292, 26.449)],
       panki: [
+        { ...PANKI_CHIMNEY.local, releaseH: PANKI_CHIMNEY.height, spread: 14 },
+        { ...PANKI_CHIMNEY.local, releaseH: PANKI_CHIMNEY.height, spread: 20 },
         { ...PANKI_COOLING_TOWER.local, releaseH: PANKI_COOLING_TOWER.height, spread: 42 },
-        lngLatToLocal(80.242, 26.473),
-        lngLatToLocal(80.246, 26.470),
-        lngLatToLocal(80.236, 26.469)
+        lngLatToLocal(80.24006, 26.47444)
       ]
     };
 
@@ -3385,6 +3461,472 @@ out geom 750;`;
       return group;
     }
 
+    // =========================================================================
+    // 8B. 80-METER RED-AND-WHITE STRIPED FLUE-GAS CHIMNEY AT PANKI POWER PLANT
+    // =========================================================================
+    function buildPankiChimneyGroup() {
+      const ch = PANKI_CHIMNEY;
+      const group = new THREE.Group();
+      group.position.set(ch.local.x, 0, ch.local.z);
+      group.renderOrder = 1;
+
+      // 1. Reinforced Concrete Pedestal Foundation (y = 0 → 4.5 m, R = 13.6 m)
+      const pedGeo = new THREE.CylinderGeometry(ch.baseRadius + 1.8, ch.pedestalRadius, ch.pedestalHeight, 32);
+      pedGeo.translate(0, ch.pedestalHeight * 0.5, 0);
+      const pedMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `varying vec3 vNorm; void main() { vNorm = normalize(normal); gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vNorm;
+          void main() {
+            vec3 sun = normalize(vec3(0.58, 0.72, 0.38));
+            float ndl = clamp(dot(normalize(vNorm), sun), 0.0, 1.0);
+            vec3 col = mix(vec3(0.36, 0.38, 0.41), vec3(0.68, 0.67, 0.64), 0.32 + ndl * 0.62);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const pedMesh = new THREE.Mesh(pedGeo, pedMat);
+      pedMesh.frustumCulled = false;
+      group.add(pedMesh);
+
+      // 2. Tapering Concrete Flue-Gas Stack (y = 4.5 → 80.0 m) with 10 Red-and-White Aviation Warning Stripes
+      const shaftPts = [];
+      const segY = 32;
+      for (let i = 0; i <= segY; i++) {
+        const t = i / segY;
+        const y = lerp(ch.pedestalHeight, ch.height, t);
+        // Subtle realistic exponential-linear taper (matches user's aerial chimney photo!)
+        const r = lerp(ch.baseRadius, ch.topRadius, Math.pow(t, 0.88));
+        shaftPts.push(new THREE.Vector2(r, y));
+      }
+      // Thick top concrete lip bridging down into the hollow inner flue
+      shaftPts.push(new THREE.Vector2(ch.topRadius + 0.45, ch.height - 0.8));
+      shaftPts.push(new THREE.Vector2(ch.topRadius + 0.45, ch.height));
+      shaftPts.push(new THREE.Vector2(ch.flueRadius, ch.height));
+
+      const shaftGeo = new THREE.LatheGeometry(shaftPts, 48);
+      const shaftMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `
+          varying vec3 vPos;
+          varying vec3 vNorm;
+          void main() {
+            vPos = position;
+            vNorm = normalize(normal);
+            gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vPos;
+          varying vec3 vNorm;
+          void main() {
+            vec3 n = normalize(vNorm);
+            vec3 sun = normalize(vec3(0.58, 0.72, 0.38));
+            float diff = clamp(dot(n, sun), 0.0, 1.0);
+            float hemi = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
+
+            // 10 alternating terracotta-red & weathered off-white aviation warning stripes (y = 4.5 → 80.0 m)
+            float hNorm = clamp((vPos.y - 4.5) / 75.5, 0.0, 0.999);
+            float stripeIdx = floor(hNorm * 10.0);
+            float isWhite = mod(stripeIdx, 2.0);
+            // Crisp white concrete lip at the very top (y >= 78.6 m) matching close-up photo
+            isWhite = max(isWhite, step(78.6, vPos.y));
+
+            vec3 redBand   = vec3(0.56, 0.19, 0.17);
+            vec3 whiteBand = vec3(0.88, 0.86, 0.82);
+            vec3 baseCol   = mix(redBand, whiteBand, isWhite);
+
+            // Subtle concrete form joint lines + light soot weathering near the 80m flue tip
+            float ang = atan(vPos.z, vPos.x);
+            float ribs = 0.98 + 0.02 * sin(ang * 32.0);
+            float soot = mix(1.0, 0.84, smoothstep(74.5, 80.0, vPos.y));
+            float shade = clamp(0.32 + diff * 0.58 + hemi * 0.14, 0.0, 1.0);
+
+            vec3 col = baseCol * shade * ribs * soot;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const shaftMesh = new THREE.Mesh(shaftGeo, shaftMat);
+      shaftMesh.frustumCulled = false;
+      group.add(shaftMesh);
+
+      // 3. Dark Hollow Inner Flue Throat (y = 52 → 80.0 m)
+      const flueGeo = new THREE.CylinderGeometry(ch.flueRadius, ch.flueRadius + 0.5, 28, 32, 1, true);
+      flueGeo.translate(0, ch.height - 14, 0);
+      const flueMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vPos;
+          void main() {
+            float t = smoothstep(54.0, 80.0, vPos.y);
+            gl_FragColor = vec4(mix(vec3(0.04, 0.04, 0.05), vec3(0.18, 0.17, 0.16), t * t), 1.0);
+          }
+        `
+      });
+      const flueMesh = new THREE.Mesh(flueGeo, flueMat);
+      flueMesh.frustumCulled = false;
+      group.add(flueMesh);
+
+      // 4. Three Steel Aviation Inspection Catwalk Galleries (at y = 30 m, 54 m, and 74.5 m)
+      const galleryMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `void main() { gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `void main() { gl_FragColor = vec4(0.20, 0.24, 0.29, 1.0); }`
+      });
+      for (const gy of [30.0, 54.0, 74.5]) {
+        const gt = (gy - ch.pedestalHeight) / (ch.height - ch.pedestalHeight);
+        const gr = lerp(ch.baseRadius, ch.topRadius, Math.pow(gt, 0.88));
+        const ringGeo = new THREE.CylinderGeometry(gr + 1.15, gr + 0.95, 1.15, 36, 1, false);
+        ringGeo.translate(0, gy, 0);
+        const ringMesh = new THREE.Mesh(ringGeo, galleryMat);
+        ringMesh.frustumCulled = false;
+        group.add(ringMesh);
+      }
+
+      // 5. Pulsing Red Aviation Obstruction Beacons at 80.4 m Crown
+      const beaconPos = [];
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2;
+        beaconPos.push(Math.cos(a) * (ch.topRadius + 0.3), ch.height + 0.6, Math.sin(a) * (ch.topRadius + 0.3));
+      }
+      const beaconGeo = new THREE.BufferGeometry();
+      beaconGeo.setAttribute('position', new THREE.Float32BufferAttribute(beaconPos, 3));
+      chimneyBeaconMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: `void main() { gl_PointSize = 9.0; gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          uniform float uTime;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            if (d > 0.5) discard;
+            float pulse = 0.55 + 0.45 * sin(uTime * 3.4);
+            float core = smoothstep(0.5, 0.08, d);
+            gl_FragColor = vec4(mix(vec3(1.0, 0.16, 0.12), vec3(1.0, 0.85, 0.72), smoothstep(0.22, 0.0, d)), core * pulse);
+          }
+        `
+      });
+      const beaconPts = new THREE.Points(beaconGeo, chimneyBeaconMat);
+      beaconPts.frustumCulled = false;
+      group.add(beaconPts);
+
+      return group;
+    }
+
+    // =========================================================================
+    // 8C. REAL 3D PANKI THERMAL POWER STATION (660 MW) ARCHITECTURAL COMPLEX
+    //     Aligned to exact 40° NE / 130° SE plant axis & satellite footprints!
+    // =========================================================================
+    function createWorldLitMat(wallColorHex, roofColorHex, opts = {}) {
+      const wCol = new THREE.Color(wallColorHex);
+      const rCol = new THREE.Color(roofColorHex);
+      const aCol = new THREE.Color(opts.accentHex || roofColorHex);
+      return new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: {
+          uWallCol: { value: wCol },
+          uRoofCol: { value: rCol },
+          uAccentCol: { value: aCol },
+          uRibFreq: { value: opts.ribFreq || 0.45 },
+          uStripeMode: { value: opts.stripeMode || 0.0 },
+          uWindowMode: { value: opts.windowMode || 0.0 },
+          uWallH: { value: opts.wallH || 24.0 }
+        },
+        vertexShader: `
+          varying vec3 vLocalPos;
+          varying vec3 vWorldNorm;
+          void main() {
+            vLocalPos = position;
+            vWorldNorm = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uWallCol;
+          uniform vec3 uRoofCol;
+          uniform vec3 uAccentCol;
+          uniform float uRibFreq;
+          uniform float uStripeMode;
+          uniform float uWindowMode;
+          uniform float uWallH;
+          varying vec3 vLocalPos;
+          varying vec3 vWorldNorm;
+          void main() {
+            vec3 n = normalize(vWorldNorm);
+            vec3 sun = normalize(vec3(0.58, 0.74, 0.36));
+            float diff = clamp(dot(n, sun), 0.0, 1.0);
+            float hemi = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
+            float isRoof = smoothstep(0.42, 0.65, abs(n.y));
+
+            // Corrugated steel roof ribs (and optional alternating steel-blue/silver stripes on Main Hall)
+            float rib = 0.94 + 0.06 * sin(vLocalPos.x * uRibFreq * 6.28318);
+            float stripe = step(0.5, fract(vLocalPos.x / 18.0));
+            vec3 roofC = mix(uRoofCol, mix(uRoofCol, uAccentCol, stripe), uStripeMode) * rib;
+
+            // Industrial metal wall cladding with concrete plinth, horizontal girts & louver bands
+            float plinth = 1.0 - smoothstep(2.4, 3.6, vLocalPos.y);
+            float panel = 0.95 + 0.05 * sin((vLocalPos.x + vLocalPos.z) * 1.1);
+            float louver = (uWindowMode > 0.5 && vLocalPos.y > uWallH * 0.55 && vLocalPos.y < uWallH * 0.84)
+              ? step(0.38, fract(vLocalPos.y / 3.8)) * 0.22 : 0.0;
+            float brace = (uWindowMode > 1.5)
+              ? smoothstep(0.08, 0.0, abs(fract(vLocalPos.y / 9.0) - 0.5)) * 0.16 : 0.0;
+
+            vec3 wallC = mix(uWallCol * panel, vec3(0.56, 0.57, 0.58), plinth * 0.72);
+            wallC = mix(wallC, vec3(0.24, 0.30, 0.38), louver + brace);
+
+            vec3 baseC = mix(wallC, roofC, isRoof);
+            float shade = clamp(0.36 + diff * 0.54 + hemi * 0.16, 0.0, 1.0);
+            gl_FragColor = vec4(baseC * shade, 1.0);
+          }
+        `
+      });
+    }
+
+    function buildGabledHallMesh(lenX, widZ, wallH, roofRise, mat, ridgeAlongX = true) {
+      // Build watertight pitched/gabled industrial building in local coordinates (base at y = 0)
+      const hx = lenX * 0.5, hz = widZ * 0.5;
+      const g = new THREE.Group();
+
+      // Main wall body
+      const bodyGeo = new THREE.BoxGeometry(lenX, wallH, widZ);
+      bodyGeo.translate(0, wallH * 0.5, 0);
+      const body = new THREE.Mesh(bodyGeo, mat);
+      body.frustumCulled = false;
+      g.add(body);
+
+      if (roofRise > 0.5) {
+        const shape = new THREE.Shape();
+        if (ridgeAlongX) {
+          shape.moveTo(-hz - 0.8, 0);
+          shape.lineTo(0, roofRise);
+          shape.lineTo(hz + 0.8, 0);
+          shape.closePath();
+          const rGeo = new THREE.ExtrudeGeometry(shape, { depth: lenX + 1.2, bevelEnabled: false });
+          rGeo.rotateY(Math.PI / 2);
+          rGeo.translate(-hx - 0.6, wallH, 0);
+          const roof = new THREE.Mesh(rGeo, mat);
+          roof.frustumCulled = false;
+          g.add(roof);
+        } else {
+          shape.moveTo(-hx - 0.8, 0);
+          shape.lineTo(0, roofRise);
+          shape.lineTo(hx + 0.8, 0);
+          shape.closePath();
+          const rGeo = new THREE.ExtrudeGeometry(shape, { depth: widZ + 1.2, bevelEnabled: false });
+          rGeo.translate(0, wallH, -hz - 0.6);
+          const roof = new THREE.Mesh(rGeo, mat);
+          roof.frustumCulled = false;
+          g.add(roof);
+        }
+      }
+      return g;
+    }
+
+    function buildPankiPowerPlantGroup() {
+      const group = new THREE.Group();
+      group.renderOrder = 1;
+      const rotY = PANKI_PLANT_ROT_RAD;
+
+      function placeAt(lat, lng, obj, extraRot = 0) {
+        const p = lngLatToLocal(lng, lat);
+        obj.position.set(p.x, 0, p.z);
+        obj.rotation.y = rotY + extraRot;
+        group.add(obj);
+      }
+
+      // 1. 660 MW TALL BOILER HOUSE TOWER (26.47444, 80.24006 — 62m NE × 56m SE × 54m tall + 6m rooftop vents!)
+      const boilerMat = createWorldLitMat('#8d97a6', '#d6d7e4', { windowMode: 2.0, wallH: 54, ribFreq: 0.25 });
+      const boilerGrp = new THREE.Group();
+      const bMain = new THREE.Mesh(new THREE.BoxGeometry(62, 54, 56), boilerMat);
+      bMain.position.y = 27; bMain.frustumCulled = false; boilerGrp.add(bMain);
+      // Lower turbine-side boiler annex & conveyor bridge gallery
+      const bAnnex = new THREE.Mesh(new THREE.BoxGeometry(58, 34, 18), createWorldLitMat('#748091', '#9aa4b2', { windowMode: 1.0, wallH: 34 }));
+      bAnnex.position.set(0, 17, 36); bAnnex.frustumCulled = false; boilerGrp.add(bAnnex);
+      // Rooftop steam-drum penthouse & 4 industrial relief vent stacks (visible on tile_94750_55534!)
+      const pentMat = createWorldLitMat('#5d6878', '#b7bccb', { wallH: 6 });
+      const pent = new THREE.Mesh(new THREE.BoxGeometry(30, 5.5, 16), pentMat);
+      pent.position.set(-10, 56.75, -14); pent.frustumCulled = false; boilerGrp.add(pent);
+      for (const [vx, vz] of [[14, -14], [14, 10], [-14, 12], [2, -16]]) {
+        const vStack = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 7.5, 14), pentMat);
+        vStack.position.set(vx, 57.7, vz); vStack.frustumCulled = false; boilerGrp.add(vStack);
+      }
+      placeAt(26.47444, 80.24006, boilerGrp);
+
+      // 2. MAIN TURBINE-GENERATOR (TG) HALL (26.47502, 80.23986 — 134m NE × 38m SE × 32m tall with ridge monitor)
+      const tgMat = createWorldLitMat('#adb3bc', '#cbc8be', { windowMode: 1.0, wallH: 27, ribFreq: 0.35 });
+      const tgHall = buildGabledHallMesh(134, 38, 27, 5.0, tgMat, true);
+      const tgMon = new THREE.Mesh(new THREE.BoxGeometry(116, 3.2, 7.5), createWorldLitMat('#6b7788', '#cfd4dc', { wallH: 3.2 }));
+      tgMon.position.y = 33.2; tgMon.frustumCulled = false; tgHall.add(tgMon);
+      placeAt(26.47502, 80.23986, tgHall);
+
+      // 3. TWIN ELECTROSTATIC PRECIPITATOR (ESP) CHAMBERS + ELEVATED FLUE-GAS DUCTS TO 80m CHIMNEY
+      const espMat = createWorldLitMat('#6a7482', '#959fab', { windowMode: 2.0, wallH: 24, ribFreq: 0.5 });
+      for (const [eLat, eLng] of [[26.47400, 80.24044], [26.47378, 80.24072]]) {
+        const esp = new THREE.Group();
+        const box = new THREE.Mesh(new THREE.BoxGeometry(28, 21, 22), espMat);
+        box.position.y = 14.5; box.frustumCulled = false; esp.add(box);
+        // Steel hopper support columns underneath ESP
+        for (const sx of [-10, 0, 10]) {
+          for (const sz of [-8, 8]) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(2.0, 5.0, 2.0), espMat);
+            leg.position.set(sx, 2.5, sz); leg.frustumCulled = false; esp.add(leg);
+          }
+        }
+        placeAt(eLat, eLng, esp);
+      }
+
+      // Elevated Steel Flue-Gas Breeching Duct spanning straight from ESP yard into the 80m Chimney base!
+      const ductStart = lngLatToLocal(80.24072, 26.47368);
+      const ductEnd = PANKI_CHIMNEY.local;
+      const dDx = ductEnd.x - ductStart.x, dDz = ductEnd.z - ductStart.z;
+      const dLen = Math.hypot(dDx, dDz);
+      const ductMat = createWorldLitMat('#5b6573', '#7d8896', { wallH: 8 });
+      const ductGrp = new THREE.Group();
+      const ductBeam = new THREE.Mesh(new THREE.BoxGeometry(dLen, 6.2, 8.5), ductMat);
+      ductBeam.position.set(0, 12.5, 0); ductBeam.frustumCulled = false; ductGrp.add(ductBeam);
+      // Duct trestle piers
+      for (let p = -0.35; p <= 0.35; p += 0.23) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 10.0, 7.6), ductMat);
+        pier.position.set(p * dLen, 5.0, 0); pier.frustumCulled = false; ductGrp.add(pier);
+      }
+      ductGrp.position.set((ductStart.x + ductEnd.x) * 0.5, 0, (ductStart.z + ductEnd.z) * 0.5);
+      ductGrp.rotation.y = Math.atan2(-dDz, dDx);
+      group.add(ductGrp);
+
+      // 4. MAIN BLUE/SILVER CORRUGATED GABLED INDUSTRIAL HALL (OSM w1157836888 — exact 129m × 68m × 31m!)
+      const mainHallMat = createWorldLitMat('#9aa6b5', '#3b82b8', { accentHex: '#94c0df', stripeMode: 1.0, windowMode: 1.0, wallH: 24, ribFreq: 0.42 });
+      const mainHall = buildGabledHallMesh(129, 68, 24, 7.0, mainHallMat, true);
+      // Row of 6 concrete equipment/transformer bays along the NW facade (clearly visible in satellite photo!)
+      const bayMat = createWorldLitMat('#b8b5ad', '#d0cdc4', { wallH: 13 });
+      for (let k = -2.5; k <= 2.5; k += 1.0) {
+        const bay = new THREE.Mesh(new THREE.BoxGeometry(15, 13, 12), bayMat);
+        bay.position.set(k * 20, 6.5, -40); bay.frustumCulled = false; mainHall.add(bay);
+      }
+      placeAt(26.473291, 80.240994, mainHall);
+
+      // 5. FIVE PARALLEL COAL / ASH HANDLING SHEDS ALONG NE BOUNDARY (exact Google Open Buildings coords!)
+      const coalShedMat = createWorldLitMat('#7f8a98', '#5b6c7d', { windowMode: 1.0, wallH: 12, ribFreq: 0.55 });
+      const coalSheds = [
+        [26.474302, 80.242126, 16.2, 63.8, 12.5, 3.6],
+        [26.474189, 80.241968, 12.2, 62.2, 11.5, 3.0],
+        [26.473766, 80.242684, 16.4, 61.8, 12.5, 3.6],
+        [26.473646, 80.242529, 16.4, 61.8, 12.5, 3.6],
+        [26.473308, 80.243301, 16.3, 61.0, 12.5, 3.6]
+      ];
+      for (const [lat, lng, wNE, lSE, h, rise] of coalSheds) {
+        placeAt(lat, lng, buildGabledHallMesh(wNE, lSE, h, rise, coalShedMat, false));
+      }
+
+      // 6. ELEVATED STEEL-BLUE COAL CONVEYOR GALLERY (280m NW→SE along NE yard) + TRANSFER TOWER
+      const convMat = createWorldLitMat('#2f6fa3', '#498ec4', { wallH: 6, ribFreq: 0.7 });
+      const convGrp = new THREE.Group();
+      const convTube = new THREE.Mesh(new THREE.BoxGeometry(7.5, 5.2, 275), convMat);
+      convTube.position.set(0, 14.5, 0); convTube.frustumCulled = false; convGrp.add(convTube);
+      for (let z = -125; z <= 125; z += 25) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(5.5, 12.2, 2.0), espMat);
+        leg.position.set(0, 6.1, z); leg.frustumCulled = false; convGrp.add(leg);
+      }
+      // Coal Crusher / Transfer Tower at NW end of conveyor
+      const xfer = new THREE.Mesh(new THREE.BoxGeometry(20, 26, 20), createWorldLitMat('#6f7e90', '#3d74a4', { windowMode: 1.0, wallH: 26 }));
+      xfer.position.set(0, 13, -118); xfer.frustumCulled = false; convGrp.add(xfer);
+      placeAt(26.47395, 80.24280, convGrp);
+
+      // 7. SWITCHYARD / TRANSFORMER CONTROL BUILDINGS (East of Chimney)
+      const swMat = createWorldLitMat('#8d9aa9', '#38628b', { windowMode: 1.0, wallH: 15, ribFreq: 0.45 });
+      placeAt(26.472751, 80.243213, buildGabledHallMesh(21.2, 45.7, 15, 3.8, swMat, false));
+      placeAt(26.472494, 80.243459, buildGabledHallMesh(21.0, 30.0, 14, 3.4, swMat, false));
+
+      // 8. WATER TREATMENT PLANT (WTP) — CLARIFIER TANKS, TWIN GREEN DM TANKS & WTP HALL (along Shatabdi Rd!)
+      const clarMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `varying vec3 vPos; varying vec3 vNorm; void main() { vPos = position; vNorm = normal; gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vPos; varying vec3 vNorm;
+          void main() {
+            float isTop = step(0.8, vNorm.y);
+            vec3 rim = vec3(0.76, 0.77, 0.74);
+            vec3 water = vec3(0.28, 0.48, 0.46);
+            gl_FragColor = vec4(mix(rim, water, isTop), 1.0);
+          }
+        `
+      });
+      for (const [lat, lng, rad, h] of [[26.47309, 80.23874, 20.0, 4.8], [26.47249, 80.23929, 12.0, 4.2]]) {
+        const tankGrp = new THREE.Group();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad + 0.5, h, 36), clarMat);
+        cyl.position.y = h * 0.5; cyl.frustumCulled = false; tankGrp.add(cyl);
+        // Rotating steel clarifier bridge truss
+        const br = new THREE.Mesh(new THREE.BoxGeometry(rad * 1.95, 1.2, 2.2), espMat);
+        br.position.y = h + 0.7; br.frustumCulled = false; tankGrp.add(br);
+        placeAt(lat, lng, tankGrp);
+      }
+      // Twin Pale-Green Cylindrical DM Water Storage Tanks
+      const dmTankMat = createWorldLitMat('#6ea88b', '#8bc2a6', { wallH: 13 });
+      for (const [lat, lng] of [[26.47258, 80.23982], [26.47244, 80.23969]]) {
+        const dm = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.8, 13, 28), dmTankMat);
+        dm.position.y = 6.5; dm.frustumCulled = false;
+        const w = new THREE.Group(); w.add(dm);
+        placeAt(lat, lng, w);
+      }
+      // Water Treatment Plant (WTP) Corrugated Hall
+      const wtpMat = createWorldLitMat('#b3b9c1', '#607388', { windowMode: 1.0, wallH: 12, ribFreq: 0.5 });
+      placeAt(26.47206, 80.24018, buildGabledHallMesh(26, 52, 12, 3.6, wtpMat, false));
+
+      return group;
+    }
+
+    function spawnChimneyPlume(i, initFrac = 0) {
+      const ch = PANKI_CHIMNEY;
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * (ch.flueRadius * 0.85);
+      chPos[i * 3] = ch.local.x + Math.cos(a) * r;
+      chPos[i * 3 + 1] = ch.height - 1.5 + Math.random() * 4.0;
+      chPos[i * 3 + 2] = ch.local.z + Math.sin(a) * r;
+      chVy[i] = 18 + Math.random() * 12;
+      chMaxAge[i] = 10.5 + Math.random() * 8.5;
+      chAge[i] = initFrac * chMaxAge[i];
+      chSeed[i] = Math.random() * 62.8;
+    }
+
+    function stepChimneyPlume(dt) {
+      if (!chPlumePoints) return;
+      const show = state.showBuildings && state.sources.industrial && (state.buildingFilter === 'all' || state.buildingFilter === 'industrial');
+      chPlumePoints.visible = show;
+      if (!show) return;
+
+      const wind = getWindVectorMeters();
+      const atm = getAtmosphericParams();
+      const time = state.time;
+      const drv = state.realDrivers.industrial;
+
+      for (let i = 0; i < CH_PLUME_COUNT; i++) {
+        chAge[i] += dt;
+        if (chAge[i] >= chMaxAge[i]) spawnChimneyPlume(i, 0);
+        const i3 = i * 3;
+        let x = chPos[i3], y = chPos[i3 + 1], z = chPos[i3 + 2];
+        const life = clamp(chAge[i] / chMaxAge[i], 0, 1);
+        const seed = chSeed[i];
+
+        const pw = (state.mode === 'live' && state.liveWeather.loaded) ? sampleSensorWindAtMeters(x, z) : wind;
+        const bend = smoothstep(PANKI_CHIMNEY.height - 2, PANKI_CHIMNEY.height + 28, y);
+        const vx = pw.dx * pw.speed * 0.72 * bend + Math.sin(time * 1.2 + seed) * 16;
+        const vz = pw.dz * pw.speed * 0.72 * bend + Math.cos(time * 1.1 + seed * 1.4) * 16;
+        let vy = chVy[i] * Math.exp(-dt * 0.30);
+        const localLid = getLocalInversionHeightM(x, z, atm);
+        if (y > localLid) vy -= (y - localLid) * (atm.isInversion ? 0.75 : 0.25) * dt;
+
+        x += vx * dt; y += vy * dt; z += vz * dt;
+        chPos[i3] = x; chPos[i3 + 1] = y; chPos[i3 + 2] = z; chVy[i] = vy;
+        chSize[i] = 24 + life * 170;
+        chAlpha[i] = smoothstep(0.0, 0.08, life) * (1.0 - smoothstep(0.45, 1.0, life)) * clamp(0.32 * Math.sqrt(drv), 0.16, 0.44);
+      }
+      chPlumeGeo.attributes.position.needsUpdate = true;
+      chPlumeGeo.attributes.aSize.needsUpdate = true;
+      chPlumeGeo.attributes.aAlpha.needsUpdate = true;
+    }
+
     function spawnCoolingTowerSteam(i, initFrac = 0) {
       const ct = PANKI_COOLING_TOWER;
       const a = Math.random() * Math.PI * 2;
@@ -3439,9 +3981,63 @@ out geom 750;`;
       threeCamera = new THREE.Camera();
       threeScene = new THREE.Scene();
 
-      // Add 75-Meter 3D Hyperbolic Panki Thermal Power Plant Cooling Tower
+      // Add 75-Meter 3D Hyperbolic Panki Cooling Tower, 80-Meter Striped Chimney & Full 3D Thermal Power Plant
       pankiTowerGroup = buildPankiCoolingTowerGroup();
       threeScene.add(pankiTowerGroup);
+      pankiChimneyGroup = buildPankiChimneyGroup();
+      threeScene.add(pankiChimneyGroup);
+      pankiPlantGroup = buildPankiPowerPlantGroup();
+      threeScene.add(pankiPlantGroup);
+
+      // Buoyant Thermal Flue-Gas Smoke Plume Rising Directly from the 80m Red-and-White Chimney Rim
+      chPos = new Float32Array(CH_PLUME_COUNT * 3);
+      chSize = new Float32Array(CH_PLUME_COUNT);
+      chAlpha = new Float32Array(CH_PLUME_COUNT);
+      chSeed = new Float32Array(CH_PLUME_COUNT);
+      chAge = new Float32Array(CH_PLUME_COUNT);
+      chMaxAge = new Float32Array(CH_PLUME_COUNT);
+      chVy = new Float32Array(CH_PLUME_COUNT);
+      for (let i = 0; i < CH_PLUME_COUNT; i++) spawnChimneyPlume(i, Math.random());
+
+      chPlumeGeo = new THREE.BufferGeometry();
+      chPlumeGeo.setAttribute('position', new THREE.BufferAttribute(chPos, 3));
+      chPlumeGeo.setAttribute('aSize', new THREE.BufferAttribute(chSize, 1));
+      chPlumeGeo.setAttribute('aAlpha', new THREE.BufferAttribute(chAlpha, 1));
+      chPlumeGeo.setAttribute('aSeed', new THREE.BufferAttribute(chSeed, 1));
+
+      chPlumeMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false,
+        uniforms: { uViewport: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }, uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
+        vertexShader: `
+          attribute float aSize; attribute float aAlpha; attribute float aSeed;
+          uniform vec2 uViewport; uniform float uPixelRatio;
+          varying float vAlpha; varying float vSeed;
+          void main() {
+            vAlpha = aAlpha; vSeed = aSeed;
+            vec4 clipC = projectionMatrix * vec4(position, 1.0);
+            vec4 clipT = projectionMatrix * vec4(position + vec3(0.0, aSize, 0.0), 1.0);
+            vec2 diff = (clipT.xy / max(clipT.w, 0.0001)) - (clipC.xy / max(clipC.w, 0.0001));
+            gl_PointSize = clamp(length(diff * uViewport * 0.5) * uPixelRatio, 6.0, 140.0);
+            gl_Position = clipC;
+          }
+        `,
+        fragmentShader: `
+          varying float vAlpha; varying float vSeed;
+          void main() {
+            if (vAlpha <= 0.003) discard;
+            vec2 uv = gl_PointCoord - 0.5; float dist = length(uv); if (dist > 0.5) discard;
+            float ang = atan(uv.y, uv.x);
+            float d = max(dist + 0.09 * sin(ang * 3.0 + vSeed) + 0.05 * cos(ang * 5.0 - vSeed), 0.0);
+            float soft = exp(-d * d * 6.5) * smoothstep(0.5, 0.14, dist);
+            vec3 col = mix(vec3(0.44, 0.39, 0.45), vec3(0.84, 0.80, 0.78), clamp(0.60 - uv.y * 0.95, 0.0, 1.0));
+            gl_FragColor = vec4(col, soft * vAlpha);
+          }
+        `
+      });
+      chPlumePoints = new THREE.Points(chPlumeGeo, chPlumeMat);
+      chPlumePoints.frustumCulled = false;
+      chPlumePoints.renderOrder = 4;
+      threeScene.add(chPlumePoints);
 
       // Soft White Water-Vapor Steam Plume Rising Directly from the 75m Cooling Tower Throat
       ctPos = new Float32Array(CT_STEAM_COUNT * 3);
@@ -3983,13 +4579,16 @@ out geom 750;`;
         const zoomHeat = lerp(0.80, 0.44, smoothstep(13.6, 15.8, map.getZoom()));
         heatMat.uniforms.uOpacity.value = lerp(heatMat.uniforms.uOpacity.value, state.showHeatmap ? zoomHeat : 0.0, Math.min(rawDt * 8, 1));
         heatMesh.visible = heatMat.uniforms.uOpacity.value > 0.01;
-        if (pankiTowerGroup) {
-          pankiTowerGroup.visible = state.showBuildings && (state.buildingFilter === 'all' || state.buildingFilter === 'industrial');
-        }
+        const showPanki3D = state.showBuildings && (state.buildingFilter === 'all' || state.buildingFilter === 'industrial');
+        if (pankiTowerGroup) pankiTowerGroup.visible = showPanki3D;
+        if (pankiChimneyGroup) pankiChimneyGroup.visible = showPanki3D;
+        if (pankiPlantGroup) pankiPlantGroup.visible = showPanki3D;
+        if (chimneyBeaconMat) chimneyBeaconMat.uniforms.uTime.value = state.time;
 
         if (!state.paused) {
           stepAtmosphere(rawDt, true);
           stepCoolingTowerSteam(rawDt);
+          stepChimneyPlume(rawDt);
         } else {
           updateRibbons(0, rawDt);
         }
@@ -4210,8 +4809,12 @@ out geom 750;`;
       const tag = document.getElementById('inspector-tag');
       tag.textContent = b.btypeLabel;
       tag.style.background = `${b.color}25`; tag.style.color = '#0f172a';
-      const heightText = b.source && b.source.includes('Cooling Tower')
+      const heightText = b.source && b.source.includes('Chimney')
+        ? `${Math.round(b.height)}m Flue-Gas Chimney`
+        : b.source && b.source.includes('Cooling Tower')
         ? `${Math.round(b.height)}m Hyperbolic Tower`
+        : b.source && b.source.includes('Thermal Power Complex')
+        ? `54m Boiler · 75m CT · 80m Chimney`
         : `${Math.round(b.height)}m (${b.levels}F)`;
       document.getElementById('inspector-meta').textContent =
         `${b.area} · ${heightText} · Sensor ${sensor.id} (${sensor.lat.toFixed(4)}°N, ${sensor.lng.toFixed(4)}°E) · AQI ${b.aqi}`;
@@ -4282,12 +4885,12 @@ out geom 750;`;
     function focusLandmark(lmId) {
       const lm = SIGNATURE_LANDMARKS.find((x) => x.id === lmId);
       if (!lm) return;
-      const isCT = lm.id === 'panki_ct';
+      const isPankiComplex = lm.id === 'panki_ct' || lm.id === 'panki_chimney' || lm.id === 'panki_pwr';
       map.flyTo({
         center: [lm.lng, lm.lat],
-        zoom: isCT ? 16.0 : 16.4,
-        pitch: isCT ? 60 : 64,
-        bearing: isCT ? -22 : -16,
+        zoom: lm.id === 'panki_pwr' ? 15.6 : lm.id === 'panki_chimney' ? 16.3 : isPankiComplex ? 16.0 : 16.4,
+        pitch: isPankiComplex ? 62 : 64,
+        bearing: lm.id === 'panki_chimney' ? -30 : isPankiComplex ? -22 : -16,
         duration: 1300,
         essential: true
       });
@@ -4702,6 +5305,7 @@ out geom 750;`;
     window.addEventListener('resize', () => {
       if (plumeMat) { plumeMat.uniforms.uViewport.value.set(window.innerWidth, window.innerHeight); plumeMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2); }
       if (ctSteamMat) { ctSteamMat.uniforms.uViewport.value.set(window.innerWidth, window.innerHeight); ctSteamMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2); }
+      if (chPlumeMat) { chPlumeMat.uniforms.uViewport.value.set(window.innerWidth, window.innerHeight); chPlumeMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2); }
       if (slicePtsMat) { slicePtsMat.uniforms.uViewport.value.set(window.innerWidth, window.innerHeight); slicePtsMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2); }
     });
 
