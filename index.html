@@ -1069,6 +1069,7 @@
       <div id="tab-locations" class="tab-pane">
         <input id="loc-search" type="text" placeholder="Search Kanpur area or building (Z Square, Hallet, IIT…)" />
         <div class="quick-jumps">
+          <button class="jump-pill" data-jump-landmark="panki_ct">Panki Cooling Tower (75m)</button>
           <button class="jump-pill" data-jump-landmark="zsquare">Z Square Mall</button>
           <button class="jump-pill" data-jump-landmark="hallet">Hallet Hospital</button>
           <button class="jump-pill" data-jump-landmark="regency">Regency Hospital</button>
@@ -1364,6 +1365,7 @@
       // Factories / Industrial
       { id: 'jajmau_tan', name: 'Jajmau Tannery Industrial Cluster',btype: 'industrial',lat: 26.4308, lng: 80.4062, w: 72, d: 52,  h: 22, levels: 3, area: 'Jajmau' },
       { id: 'dada_fac',   name: 'Dada Nagar Industrial Estate',    btype: 'industrial', lat: 26.4534, lng: 80.2941, w: 145, d: 96,  h: 22, levels: 3, area: 'Dada Nagar' },
+      { id: 'panki_ct',   name: 'Panki Thermal Power Cooling Tower',btype: 'industrial', lat: 26.473960, lng: 80.238027, radius: 75.5, w: 151, d: 151, h: 75, levels: 1, area: 'Panki Thermal Power Plant', custom3D: true, source: '3D Hyperbolic Cooling Tower (75 m)' },
       { id: 'panki_pwr',  name: 'Panki Thermal Power & Industry',  btype: 'industrial', lat: 26.4731, lng: 80.2406, w: 160, d: 105, h: 34, levels: 5, area: 'Panki' },
       // Civic / Transit / Landmarks
       { id: 'kanpur_stn', name: 'Kanpur Central Railway Station',  btype: 'civic',      lat: 26.4548, lng: 80.3527, w: 180, d: 78,  h: 24, levels: 3, area: 'Central Kanpur' },
@@ -1492,6 +1494,36 @@
         ];
       })];
     }
+
+    function makeCirclePolygon(lng, lat, radiusM, segments = 36) {
+      const cosLat = Math.cos((lat * Math.PI) / 180);
+      const ring = [];
+      for (let i = 0; i <= segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        ring.push([
+          lng + (Math.cos(a) * radiusM) / (111320 * cosLat),
+          lat + (Math.sin(a) * radiusM) / 110540
+        ]);
+      }
+      return [ring];
+    }
+
+    const PANKI_COOLING_TOWER = {
+      id: 'panki_ct',
+      name: 'Panki Thermal Power Cooling Tower',
+      lat: 26.473960,
+      lng: 80.238027,
+      height: 75.0,
+      baseRadius: 75.5,
+      lintelY: 8.5,
+      lintelRadius: 71.2,
+      throatY: 57.0,
+      throatRadius: 44.0,
+      topRadius: 47.2,
+      overtureId: 'a63ec33f-7fa6-456c-8113-be4817e24aa5',
+      osmWayId: 1157836887,
+      local: lngLatToLocal(80.238027, 26.473960)
+    };
 
     KANPUR_LOCATIONS.forEach((loc) => {
       const p = lngLatToLocal(loc.lng, loc.lat);
@@ -2105,6 +2137,9 @@
     function seedSignatureLandmarks() {
       for (const lm of SIGNATURE_LANDMARKS) {
         const meta = BLDG_TYPES[lm.btype] || BLDG_TYPES.civic;
+        const coords = lm.radius
+          ? makeCirclePolygon(lm.lng, lm.lat, lm.radius, 36)
+          : makeFootprintPolygon(lm.lng, lm.lat, lm.w, lm.d, -12);
         osmBuildingStore.set(`sig_${lm.id}`, {
           type: 'Feature',
           properties: {
@@ -2112,15 +2147,16 @@
             name: lm.name,
             btype: lm.btype,
             btypeLabel: meta.label,
-            color: meta.color,
+            color: lm.custom3D ? '#94a3b8' : meta.color,
             height: lm.h,
+            renderHeight: lm.custom3D ? 1.5 : lm.h * 1.42,
             levels: lm.levels,
             area: lm.area,
-            source: 'Verified Kanpur Landmark'
+            source: lm.source || 'Verified Kanpur Landmark'
           },
           geometry: {
             type: 'Polygon',
-            coordinates: makeFootprintPolygon(lm.lng, lm.lat, lm.w, lm.d, -12)
+            coordinates: coords
           }
         });
       }
@@ -2251,6 +2287,7 @@ out geom 750;`;
 
       if (parsed && Array.isArray(parsed.elements)) {
         for (const el of parsed.elements) {
+          if (el.type === 'way' && el.id === PANKI_COOLING_TOWER.osmWayId) continue;
           const info = classifyOSMElement(el.tags);
           if (!info) continue;
 
@@ -2354,17 +2391,21 @@ out geom 750;`;
       15.5, ['*', OVERTURE_RAW_HEIGHT, 1.25]
     ];
 
+    const OVERTURE_EXCLUDE_CUSTOM_3D = ['!=', ['coalesce', ['get', 'id'], ''], PANKI_COOLING_TOWER.overtureId];
+
     function getOvertureFilterExpr(filterKey) {
+      let typeExpr = null;
       switch (filterKey) {
-        case 'mall':       return ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['mall', 'supermarket', 'department_store']]];
-        case 'hospital':   return ['any', ['==', ['get', 'subtype'], 'medical'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['hospital', 'clinic']]]];
-        case 'school':     return ['any', ['==', ['get', 'subtype'], 'education'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['school', 'university', 'college']]]];
-        case 'industrial': return ['any', ['==', ['get', 'subtype'], 'industrial'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['industrial', 'warehouse', 'factory', 'manufacture']]]];
-        case 'shop':       return ['any', ['==', ['get', 'subtype'], 'commercial'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['retail', 'commercial', 'office', 'hotel', 'kiosk']]]];
-        case 'civic':      return ['any', ['in', ['coalesce', ['get', 'subtype'], ''], ['literal', ['civic', 'transportation', 'entertainment', 'religious']]], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['stadium', 'train_station', 'temple', 'mosque', 'church', 'civic', 'public']]]];
-        case 'home':       return ['any', ['==', ['get', 'subtype'], 'residential'], ['!', ['has', 'subtype']]];
-        default:           return null;
+        case 'mall':       typeExpr = ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['mall', 'supermarket', 'department_store']]]; break;
+        case 'hospital':   typeExpr = ['any', ['==', ['get', 'subtype'], 'medical'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['hospital', 'clinic']]]]; break;
+        case 'school':     typeExpr = ['any', ['==', ['get', 'subtype'], 'education'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['school', 'university', 'college']]]]; break;
+        case 'industrial': typeExpr = ['any', ['==', ['get', 'subtype'], 'industrial'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['industrial', 'warehouse', 'factory', 'manufacture']]]]; break;
+        case 'shop':       typeExpr = ['any', ['==', ['get', 'subtype'], 'commercial'], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['retail', 'commercial', 'office', 'hotel', 'kiosk']]]]; break;
+        case 'civic':      typeExpr = ['any', ['in', ['coalesce', ['get', 'subtype'], ''], ['literal', ['civic', 'transportation', 'entertainment', 'religious']]], ['in', ['coalesce', ['get', 'class'], ''], ['literal', ['stadium', 'train_station', 'temple', 'mosque', 'church', 'civic', 'public']]]]; break;
+        case 'home':       typeExpr = ['any', ['==', ['get', 'subtype'], 'residential'], ['!', ['has', 'subtype']]]; break;
+        default:           return OVERTURE_EXCLUDE_CUSTOM_3D;
       }
+      return ['all', OVERTURE_EXCLUDE_CUSTOM_3D, typeExpr];
     }
 
     function classifyOvertureFeatureProps(props) {
@@ -2494,6 +2535,7 @@ out geom 750;`;
           'source-layer': 'building',
           type: 'fill-extrusion',
           minzoom: 10.5,
+          filter: getOvertureFilterExpr(state.buildingFilter),
           layout: { visibility: state.showBuildings ? 'visible' : 'none' },
           paint: {
             'fill-extrusion-color': OVERTURE_COLOR_EXPR,
@@ -2554,7 +2596,7 @@ out geom 750;`;
           layout: { visibility: state.showBuildings ? 'visible' : 'none' },
           paint: {
             'fill-extrusion-color': ['get', 'color'],
-            'fill-extrusion-height': ['*', ['get', 'height'], 1.42],
+            'fill-extrusion-height': ['coalesce', ['get', 'renderHeight'], ['*', ['get', 'height'], 1.42]],
             'fill-extrusion-base': 0,
             'fill-extrusion-opacity': 0.96,
             'fill-extrusion-vertical-gradient': true
@@ -2576,6 +2618,42 @@ out geom 750;`;
               pushSensorGridToMap();
               activateLeftTab('overview');
               updateInspectorBoxForSensor(sensor);
+              renderStationsTab();
+              return;
+            }
+          }
+        }
+
+        // Priority 1B: Clicked directly on the 75m 3D Panki Cooling Tower elevated hyperbolic shell
+        if (pankiTowerGroup && pankiTowerGroup.visible) {
+          const ctLocal = PANKI_COOLING_TOWER.local;
+          const pMid = projectMetersToScreen(ctLocal.x, 38, ctLocal.z);
+          const pEdge = projectMetersToScreen(ctLocal.x + PANKI_COOLING_TOWER.baseRadius, 28, ctLocal.z);
+          if (pMid && pEdge) {
+            const hitR = clamp(Math.hypot(pEdge.sx - pMid.sx, pEdge.sy - pMid.sy) * 1.05, 16, 220);
+            if (Math.hypot(e.point.x - pMid.sx, e.point.y - pMid.sy) <= hitR) {
+              const sensor = findNearestSensor(PANKI_COOLING_TOWER.lat, PANKI_COOLING_TOWER.lng);
+              state.selectedSensorId = sensor.id;
+              pushSensorGridToMap();
+              const aqi = state.mode === 'live' && state.liveAQ.loaded
+                ? getEffectiveSensorAQI(sensor)
+                : Math.round(sampleAQIAtMeters(ctLocal.x, ctLocal.z));
+              state.selectedBuilding = {
+                name: PANKI_COOLING_TOWER.name,
+                btype: 'industrial',
+                btypeLabel: BLDG_TYPES.industrial.label,
+                color: '#64748b',
+                height: PANKI_COOLING_TOWER.height,
+                levels: 1,
+                area: 'Panki Thermal Power Plant',
+                source: '3D Hyperbolic Cooling Tower (75 m)',
+                lng: PANKI_COOLING_TOWER.lng,
+                lat: PANKI_COOLING_TOWER.lat,
+                aqi,
+                sensorId: sensor.id
+              };
+              activateLeftTab('overview');
+              updateInspectorBoxForBuilding(state.selectedBuilding);
               renderStationsTab();
               return;
             }
@@ -3028,6 +3106,8 @@ out geom 750;`;
 
     let threeScene, threeCamera, threeRenderer;
     let heatTex, heatMat, heatMesh;
+    let pankiTowerGroup, ctSteamGeo, ctSteamMat, ctSteamPoints;
+    let ctPos, ctSize, ctAlpha, ctSeed, ctAge, ctMaxAge, ctVy;
     let ribbonGeo, ribbonMat, ribbonMesh, ribbonPositions, ribbonSpeeds, ribbonSpecs;
     let plumeGeo, plumeMat, plumePoints;
     let pPos, pCol, pSize, pAlpha, pSeed, pAge, pMaxAge, pVy, pType, pActive;
@@ -3035,12 +3115,17 @@ out geom 750;`;
     let spPos, spCol, spSize;
 
     const RIBBON_COUNT = 54, RIBBON_SEGS = 46, RIBBON_VERTS_PER = (RIBBON_SEGS + 1) * 2;
-    const PLUME_COUNT = 7500, MAX_SLICE_PTS = 1800;
+    const PLUME_COUNT = 7500, MAX_SLICE_PTS = 1800, CT_STEAM_COUNT = 160;
 
     const STACK_EMITTERS = {
       jajmau: [lngLatToLocal(80.402, 26.439), lngLatToLocal(80.408, 26.435), lngLatToLocal(80.413, 26.431), lngLatToLocal(80.405, 26.428), lngLatToLocal(80.416, 26.425)],
       dadanagar: [lngLatToLocal(80.289, 26.456), lngLatToLocal(80.294, 26.453), lngLatToLocal(80.299, 26.451), lngLatToLocal(80.292, 26.449)],
-      panki: [lngLatToLocal(80.238, 26.476), lngLatToLocal(80.242, 26.473), lngLatToLocal(80.246, 26.470), lngLatToLocal(80.236, 26.469)]
+      panki: [
+        { ...PANKI_COOLING_TOWER.local, releaseH: PANKI_COOLING_TOWER.height, spread: 42 },
+        lngLatToLocal(80.242, 26.473),
+        lngLatToLocal(80.246, 26.470),
+        lngLatToLocal(80.236, 26.469)
+      ]
     };
 
     const SLICE_LEN_M = 16500, SLICE_HEIGHT_M = 920;
@@ -3065,8 +3150,10 @@ out geom 750;`;
         enabled = state.sources.industrial;
         const arr = (i % 2 === 0) ? STACK_EMITTERS.dadanagar : STACK_EMITTERS.panki;
         const st = arr[i % arr.length];
-        x = st.x + (Math.random() - 0.5) * 360; z = st.z + (Math.random() - 0.5) * 360;
-        y = 35 + Math.random() * 30; vy = 9 + Math.random() * 7; maxAge = 17 + Math.random() * 14;
+        const sp = st.spread || 360;
+        x = st.x + (Math.random() - 0.5) * sp; z = st.z + (Math.random() - 0.5) * sp;
+        y = st.releaseH ? (st.releaseH + Math.random() * 14) : (35 + Math.random() * 30);
+        vy = 9 + Math.random() * 7; maxAge = 17 + Math.random() * 14;
       } else if (type === 2) {
         enabled = state.sources.traffic;
         if (Math.random() < 0.5) {
@@ -3093,9 +3180,318 @@ out geom 750;`;
       pActive[i] = enabled ? 1 : 0; pSeed[i] = Math.random() * 62.8;
     }
 
+    // Build True 75-Meter 3D Hyperbolic Natural-Draft Cooling Tower at Panki Thermal Power Station
+    function pankiCoolingTowerRadius(y) {
+      const ct = PANKI_COOLING_TOWER;
+      if (y <= ct.throatY) {
+        const u = clamp((ct.throatY - y) / (ct.throatY - ct.lintelY), 0, 1);
+        const k = (ct.lintelRadius / ct.throatRadius) ** 2 - 1;
+        return ct.throatRadius * Math.sqrt(1 + k * u * u);
+      }
+      const u = clamp((y - ct.throatY) / (ct.height - ct.throatY), 0, 1);
+      const k = (ct.topRadius / ct.throatRadius) ** 2 - 1;
+      return ct.throatRadius * Math.sqrt(1 + k * u * u);
+    }
+
+    function buildDiagonalVColumnsGeometry(numPairs, rBot, yBot, rTop, yTop, halfW) {
+      const positions = [];
+      const normals = [];
+      const step = (Math.PI * 2) / numPairs;
+
+      function pushStrut(x0, y0, z0, x1, y1, z1) {
+        const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+        const rLen = Math.hypot(x0 + x1, z0 + z1) || 1;
+        const rx = (x0 + x1) / rLen, rz = (z0 + z1) / rLen; // Outward radial
+        const tx = -rz, tz = rx;                            // Tangential
+        const offR = halfW * 0.85, offT = halfW;
+
+        const ring0 = [
+          [x0 - rx * offR - tx * offT, y0, z0 - rz * offR - tz * offT],
+          [x0 + rx * offR - tx * offT, y0, z0 + rz * offR - tz * offT],
+          [x0 + rx * offR + tx * offT, y0, z0 + rz * offR + tz * offT],
+          [x0 - rx * offR + tx * offT, y0, z0 - rz * offR + tz * offT]
+        ];
+        const ring1 = [
+          [x1 - rx * offR - tx * offT, y1, z1 - rz * offR - tz * offT],
+          [x1 + rx * offR - tx * offT, y1, z1 + rz * offR - tz * offT],
+          [x1 + rx * offR + tx * offT, y1, z1 + rz * offR + tz * offT],
+          [x1 - rx * offR + tx * offT, y1, z1 - rz * offR + tz * offT]
+        ];
+        const faceNormals = [
+          [-tx, 0, -tz],
+          [rx, 0.15, rz],
+          [tx, 0, tz],
+          [-rx, -0.1, -rz]
+        ];
+        for (let f = 0; f < 4; f++) {
+          const fn = faceNormals[f];
+          const a = ring0[f], b = ring0[(f + 1) % 4], c = ring1[(f + 1) % 4], d = ring1[f];
+          positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+          for (let k = 0; k < 6; k++) normals.push(fn[0], fn[1], fn[2]);
+        }
+      }
+
+      for (let i = 0; i < numPairs; i++) {
+        const a0 = i * step;
+        const aMid = (i + 0.5) * step;
+        const a1 = (i + 1) * step;
+        // Left & right legs of each concrete V-column
+        pushStrut(
+          Math.cos(a0) * rBot, yBot, Math.sin(a0) * rBot,
+          Math.cos(aMid) * rTop, yTop, Math.sin(aMid) * rTop
+        );
+        pushStrut(
+          Math.cos(a1) * rBot, yBot, Math.sin(a1) * rBot,
+          Math.cos(aMid) * rTop, yTop, Math.sin(aMid) * rTop
+        );
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      return geo;
+    }
+
+    function buildPankiCoolingTowerGroup() {
+      const ct = PANKI_COOLING_TOWER;
+      const group = new THREE.Group();
+      group.position.set(ct.local.x, 0, ct.local.z);
+      group.renderOrder = 1;
+
+      // 1. Concrete Foundation Ring Curb + Dark Recessed Cooling Water Basin
+      const basinGeo = new THREE.CylinderGeometry(ct.baseRadius + 0.5, ct.baseRadius + 1.2, 1.8, 64);
+      basinGeo.translate(0, 0.9, 0);
+      const basinMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `varying vec3 vPos; varying vec3 vNorm; void main() { vPos = position; vNorm = normal; gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vPos; varying vec3 vNorm;
+          void main() {
+            float r = length(vPos.xz);
+            vec3 water = mix(vec3(0.09, 0.16, 0.21), vec3(0.14, 0.23, 0.29), smoothstep(0.0, 72.0, r));
+            vec3 curb = vec3(0.73, 0.71, 0.67);
+            float isTopWater = step(0.8, vNorm.y) * (1.0 - smoothstep(72.5, 74.5, r));
+            vec3 col = mix(curb, water, isTopWater);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const basinMesh = new THREE.Mesh(basinGeo, basinMat);
+      basinMesh.frustumCulled = false;
+      group.add(basinMesh);
+
+      // 2. 36 Concrete Diagonal V-Columns (72 Struts) around the Open Air-Intake Skirt (y = 1.4 → 9.0 m)
+      const colGeo = buildDiagonalVColumnsGeometry(36, ct.baseRadius - 0.8, 1.2, ct.lintelRadius, ct.lintelY + 0.6, 1.15);
+      const colMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `varying vec3 vNorm; void main() { vNorm = normalize(normal); gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vNorm;
+          void main() {
+            vec3 sun = normalize(vec3(0.55, 0.78, 0.35));
+            float ndl = max(dot(vNorm, sun), 0.0) * 0.55 + max(dot(-vNorm, sun), 0.0) * 0.18;
+            vec3 col = mix(vec3(0.42, 0.43, 0.44), vec3(0.80, 0.78, 0.74), 0.32 + ndl);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const colMesh = new THREE.Mesh(colGeo, colMat);
+      colMesh.frustumCulled = false;
+      group.add(colMesh);
+
+      // 3. Outer Natural-Draft Hyperbolic Concrete Shell (y = 8.5 m → 75.0 m, exact 75 m height!)
+      const outerPts = [];
+      const stepsY = 28;
+      // Lower stiffening ring lip
+      outerPts.push(new THREE.Vector2(ct.lintelRadius + 0.9, ct.lintelY));
+      outerPts.push(new THREE.Vector2(ct.lintelRadius + 0.9, ct.lintelY + 1.2));
+      for (let i = 0; i <= stepsY; i++) {
+        const y = lerp(ct.lintelY + 1.2, ct.height - 1.0, i / stepsY);
+        outerPts.push(new THREE.Vector2(pankiCoolingTowerRadius(y), y));
+      }
+      // Upper 75 m stiffening crown ring & catwalk rim
+      outerPts.push(new THREE.Vector2(ct.topRadius + 1.1, ct.height - 0.9));
+      outerPts.push(new THREE.Vector2(ct.topRadius + 1.1, ct.height));
+      outerPts.push(new THREE.Vector2(ct.topRadius - 1.5, ct.height));
+
+      const outerGeo = new THREE.LatheGeometry(outerPts, 64);
+      const outerMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `
+          varying vec3 vPos;
+          varying vec3 vNorm;
+          void main() {
+            vPos = position;
+            vNorm = normalize(normal);
+            gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vPos;
+          varying vec3 vNorm;
+          void main() {
+            vec3 n = normalize(vNorm);
+            vec3 sun = normalize(vec3(0.58, 0.72, 0.38));
+            float diff = clamp(dot(n, sun), 0.0, 1.0);
+            float hemi = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
+
+            // Clean architectural concrete matching real Panki Thermal Power cooling tower
+            vec3 baseConcrete = vec3(0.84, 0.82, 0.78);
+            vec3 shadowConcrete = vec3(0.50, 0.53, 0.57);
+
+            // Subtle vertical slip-form concrete ribs & horizontal lift bands
+            float ang = atan(vPos.z, vPos.x);
+            float ribs = 0.975 + 0.025 * sin(ang * 48.0);
+            float lifts = 0.985 + 0.015 * smoothstep(0.06, 0.14, abs(fract(vPos.y / 5.5) - 0.5));
+
+            // Base air-intake moisture darkening + crisp 75m top rim highlight
+            float baseWeather = mix(0.84, 1.0, smoothstep(8.5, 22.0, vPos.y));
+            float topRim = smoothstep(73.2, 74.8, vPos.y);
+
+            vec3 lit = mix(shadowConcrete, baseConcrete, clamp(0.28 + diff * 0.62 + hemi * 0.18, 0.0, 1.0));
+            lit *= ribs * lifts * baseWeather;
+            lit = mix(lit, vec3(0.92, 0.91, 0.88), topRim * 0.45);
+            gl_FragColor = vec4(lit, 1.0);
+          }
+        `
+      });
+      const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+      outerMesh.frustumCulled = false;
+      group.add(outerMesh);
+
+      // 4. Inner Hollow Hyperbolic Wall (deep dark humid throat visible from angled 3D view!)
+      const innerPts = [];
+      for (let i = 0; i <= 20; i++) {
+        const y = lerp(ct.lintelY + 0.5, ct.height, i / 20);
+        innerPts.push(new THREE.Vector2(pankiCoolingTowerRadius(y) - 1.5, y));
+      }
+      const innerGeo = new THREE.LatheGeometry(innerPts, 56);
+      const innerMat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          varying vec3 vPos;
+          void main() {
+            float t = smoothstep(12.0, 75.0, vPos.y);
+            vec3 col = mix(vec3(0.05, 0.08, 0.10), vec3(0.26, 0.30, 0.34), t * t);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+      innerMesh.frustumCulled = false;
+      group.add(innerMesh);
+
+      return group;
+    }
+
+    function spawnCoolingTowerSteam(i, initFrac = 0) {
+      const ct = PANKI_COOLING_TOWER;
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * (ct.topRadius - 8);
+      ctPos[i * 3] = ct.local.x + Math.cos(a) * r;
+      ctPos[i * 3 + 1] = ct.height - 14 + Math.random() * 14;
+      ctPos[i * 3 + 2] = ct.local.z + Math.sin(a) * r;
+      ctVy[i] = 14 + Math.random() * 10;
+      ctMaxAge[i] = 7.5 + Math.random() * 6.5;
+      ctAge[i] = initFrac * ctMaxAge[i];
+      ctSeed[i] = Math.random() * 62.8;
+    }
+
+    function stepCoolingTowerSteam(dt) {
+      if (!ctSteamPoints) return;
+      const show = state.showBuildings && (state.buildingFilter === 'all' || state.buildingFilter === 'industrial');
+      ctSteamPoints.visible = show;
+      if (!show) return;
+
+      const wind = getWindVectorMeters();
+      const atm = getAtmosphericParams();
+      const time = state.time;
+
+      for (let i = 0; i < CT_STEAM_COUNT; i++) {
+        ctAge[i] += dt;
+        if (ctAge[i] >= ctMaxAge[i]) spawnCoolingTowerSteam(i, 0);
+        const i3 = i * 3;
+        let x = ctPos[i3], y = ctPos[i3 + 1], z = ctPos[i3 + 2];
+        const life = clamp(ctAge[i] / ctMaxAge[i], 0, 1);
+        const seed = ctSeed[i];
+
+        const pw = (state.mode === 'live' && state.liveWeather.loaded) ? sampleSensorWindAtMeters(x, z) : wind;
+        // Steam rises vertically inside throat, then bends downwind smoothly above 75 m rim!
+        const bend = smoothstep(PANKI_COOLING_TOWER.height - 6, PANKI_COOLING_TOWER.height + 30, y);
+        const vx = pw.dx * pw.speed * 0.58 * bend + Math.sin(time * 1.1 + seed) * 14;
+        const vz = pw.dz * pw.speed * 0.58 * bend + Math.cos(time * 1.0 + seed * 1.3) * 14;
+        let vy = ctVy[i] * Math.exp(-dt * 0.25);
+        const localLid = getLocalInversionHeightM(x, z, atm);
+        if (y > localLid) vy -= (y - localLid) * 0.35 * dt;
+
+        x += vx * dt; y += vy * dt; z += vz * dt;
+        ctPos[i3] = x; ctPos[i3 + 1] = y; ctPos[i3 + 2] = z; ctVy[i] = vy;
+        ctSize[i] = 48 + life * 165;
+        ctAlpha[i] = smoothstep(0.0, 0.14, life) * (1.0 - smoothstep(0.42, 1.0, life)) * 0.34;
+      }
+      ctSteamGeo.attributes.position.needsUpdate = true;
+      ctSteamGeo.attributes.aSize.needsUpdate = true;
+      ctSteamGeo.attributes.aAlpha.needsUpdate = true;
+    }
+
     function initThreeAtmosphere(gl) {
       threeCamera = new THREE.Camera();
       threeScene = new THREE.Scene();
+
+      // Add 75-Meter 3D Hyperbolic Panki Thermal Power Plant Cooling Tower
+      pankiTowerGroup = buildPankiCoolingTowerGroup();
+      threeScene.add(pankiTowerGroup);
+
+      // Soft White Water-Vapor Steam Plume Rising Directly from the 75m Cooling Tower Throat
+      ctPos = new Float32Array(CT_STEAM_COUNT * 3);
+      ctSize = new Float32Array(CT_STEAM_COUNT);
+      ctAlpha = new Float32Array(CT_STEAM_COUNT);
+      ctSeed = new Float32Array(CT_STEAM_COUNT);
+      ctAge = new Float32Array(CT_STEAM_COUNT);
+      ctMaxAge = new Float32Array(CT_STEAM_COUNT);
+      ctVy = new Float32Array(CT_STEAM_COUNT);
+      for (let i = 0; i < CT_STEAM_COUNT; i++) spawnCoolingTowerSteam(i, Math.random());
+
+      ctSteamGeo = new THREE.BufferGeometry();
+      ctSteamGeo.setAttribute('position', new THREE.BufferAttribute(ctPos, 3));
+      ctSteamGeo.setAttribute('aSize', new THREE.BufferAttribute(ctSize, 1));
+      ctSteamGeo.setAttribute('aAlpha', new THREE.BufferAttribute(ctAlpha, 1));
+      ctSteamGeo.setAttribute('aSeed', new THREE.BufferAttribute(ctSeed, 1));
+
+      ctSteamMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false,
+        uniforms: { uViewport: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }, uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
+        vertexShader: `
+          attribute float aSize; attribute float aAlpha; attribute float aSeed;
+          uniform vec2 uViewport; uniform float uPixelRatio;
+          varying float vAlpha; varying float vSeed;
+          void main() {
+            vAlpha = aAlpha; vSeed = aSeed;
+            vec4 clipC = projectionMatrix * vec4(position, 1.0);
+            vec4 clipT = projectionMatrix * vec4(position + vec3(0.0, aSize, 0.0), 1.0);
+            vec2 diff = (clipT.xy / max(clipT.w, 0.0001)) - (clipC.xy / max(clipC.w, 0.0001));
+            gl_PointSize = clamp(length(diff * uViewport * 0.5) * uPixelRatio, 8.0, 140.0);
+            gl_Position = clipC;
+          }
+        `,
+        fragmentShader: `
+          varying float vAlpha; varying float vSeed;
+          void main() {
+            if (vAlpha <= 0.003) discard;
+            vec2 uv = gl_PointCoord - 0.5; float dist = length(uv); if (dist > 0.5) discard;
+            float ang = atan(uv.y, uv.x);
+            float d = max(dist + 0.08 * sin(ang * 3.0 + vSeed) + 0.05 * cos(ang * 5.0 - vSeed), 0.0);
+            float soft = exp(-d * d * 6.8) * smoothstep(0.5, 0.14, dist);
+            vec3 col = mix(vec3(0.84, 0.89, 0.94), vec3(0.99, 0.995, 1.0), clamp(0.62 - uv.y * 0.9, 0.0, 1.0));
+            gl_FragColor = vec4(col, soft * vAlpha);
+          }
+        `
+      });
+      ctSteamPoints = new THREE.Points(ctSteamGeo, ctSteamMat);
+      ctSteamPoints.frustumCulled = false;
+      ctSteamPoints.renderOrder = 4;
+      threeScene.add(ctSteamPoints);
 
       heatTex = new THREE.DataTexture(heatPixels, GRID_N, GRID_N, THREE.RGBAFormat);
       heatTex.minFilter = THREE.LinearFilter; heatTex.magFilter = THREE.LinearFilter;
@@ -3124,7 +3520,7 @@ out geom 750;`;
         `
       });
       heatMesh = new THREE.Mesh(heatGeo, heatMat);
-      heatMesh.position.y = 3.0; heatMesh.frustumCulled = false;
+      heatMesh.position.y = 3.0; heatMesh.frustumCulled = false; heatMesh.renderOrder = 0;
       threeScene.add(heatMesh);
 
       // 3D Wind-Stream Ribbons
@@ -3185,7 +3581,7 @@ out geom 750;`;
         `
       });
       ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
-      ribbonMesh.frustumCulled = false;
+      ribbonMesh.frustumCulled = false; ribbonMesh.renderOrder = 2;
       threeScene.add(ribbonMesh);
 
       // Volumetric Pollutant Plumes
@@ -3237,7 +3633,7 @@ out geom 750;`;
         `
       });
       plumePoints = new THREE.Points(plumeGeo, plumeMat);
-      plumePoints.frustumCulled = false;
+      plumePoints.frustumCulled = false; plumePoints.renderOrder = 3;
       threeScene.add(plumePoints);
 
       // Vertical Temperature Inversion Cross-Section
@@ -3587,9 +3983,16 @@ out geom 750;`;
         const zoomHeat = lerp(0.80, 0.44, smoothstep(13.6, 15.8, map.getZoom()));
         heatMat.uniforms.uOpacity.value = lerp(heatMat.uniforms.uOpacity.value, state.showHeatmap ? zoomHeat : 0.0, Math.min(rawDt * 8, 1));
         heatMesh.visible = heatMat.uniforms.uOpacity.value > 0.01;
+        if (pankiTowerGroup) {
+          pankiTowerGroup.visible = state.showBuildings && (state.buildingFilter === 'all' || state.buildingFilter === 'industrial');
+        }
 
-        if (!state.paused) stepAtmosphere(rawDt, true);
-        else updateRibbons(0, rawDt);
+        if (!state.paused) {
+          stepAtmosphere(rawDt, true);
+          stepCoolingTowerSteam(rawDt);
+        } else {
+          updateRibbons(0, rawDt);
+        }
         updateCrossSectionM(rawDt);
 
         const rawMatrix = (matrixOrOpts && matrixOrOpts.defaultProjectionData) ? matrixOrOpts.defaultProjectionData.mainMatrix : matrixOrOpts;
@@ -3807,8 +4210,11 @@ out geom 750;`;
       const tag = document.getElementById('inspector-tag');
       tag.textContent = b.btypeLabel;
       tag.style.background = `${b.color}25`; tag.style.color = '#0f172a';
+      const heightText = b.source && b.source.includes('Cooling Tower')
+        ? `${Math.round(b.height)}m Hyperbolic Tower`
+        : `${Math.round(b.height)}m (${b.levels}F)`;
       document.getElementById('inspector-meta').textContent =
-        `${b.area} · ${Math.round(b.height)}m (${b.levels}F) · Sensor ${sensor.id} (${sensor.lat.toFixed(4)}°N, ${sensor.lng.toFixed(4)}°E) · AQI ${b.aqi}`;
+        `${b.area} · ${heightText} · Sensor ${sensor.id} (${sensor.lat.toFixed(4)}°N, ${sensor.lng.toFixed(4)}°E) · AQI ${b.aqi}`;
       setInspectorMetAndAQ(sensor);
     }
 
@@ -3876,13 +4282,25 @@ out geom 750;`;
     function focusLandmark(lmId) {
       const lm = SIGNATURE_LANDMARKS.find((x) => x.id === lmId);
       if (!lm) return;
-      map.flyTo({ center: [lm.lng, lm.lat], zoom: 16.4, pitch: 64, bearing: -16, duration: 1300, essential: true });
+      const isCT = lm.id === 'panki_ct';
+      map.flyTo({
+        center: [lm.lng, lm.lat],
+        zoom: isCT ? 16.0 : 16.4,
+        pitch: isCT ? 60 : 64,
+        bearing: isCT ? -22 : -16,
+        duration: 1300,
+        essential: true
+      });
       const p = lngLatToLocal(lm.lng, lm.lat);
+      const sensor = findNearestSensor(lm.lat, lm.lng);
       const bMeta = BLDG_TYPES[lm.btype];
+      const aqi = state.mode === 'live' && state.liveAQ.loaded
+        ? getEffectiveSensorAQI(sensor)
+        : Math.round(sampleAQIAtMeters(p.x, p.z));
       state.selectedBuilding = {
         name: lm.name, btype: lm.btype, btypeLabel: bMeta.label, color: bMeta.color,
-        height: lm.h, levels: lm.levels, area: lm.area, source: 'Verified Kanpur Digital Twin',
-        lng: lm.lng, lat: lm.lat, aqi: Math.round(sampleAQIAtMeters(p.x, p.z))
+        height: lm.h, levels: lm.levels, area: lm.area, source: lm.source || 'Verified Kanpur Digital Twin',
+        lng: lm.lng, lat: lm.lat, aqi, sensorId: sensor.id
       };
       activateLeftTab('overview');
       updateInspectorBoxForBuilding(state.selectedBuilding);
@@ -4283,6 +4701,7 @@ out geom 750;`;
 
     window.addEventListener('resize', () => {
       if (plumeMat) { plumeMat.uniforms.uViewport.value.set(window.innerWidth, window.innerHeight); plumeMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2); }
+      if (ctSteamMat) { ctSteamMat.uniforms.uViewport.value.set(window.innerWidth, window.innerHeight); ctSteamMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2); }
       if (slicePtsMat) { slicePtsMat.uniforms.uViewport.value.set(window.innerWidth, window.innerHeight); slicePtsMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2); }
     });
 
